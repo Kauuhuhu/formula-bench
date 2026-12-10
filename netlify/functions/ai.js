@@ -1,5 +1,5 @@
 // Netlify Function: AI tutor and syllabus import.
-// Pick the provider with the AI_PROVIDER environment variable: "anthropic" (default) or "gemini".
+// Provider: set AI_PROVIDER to "gemini" or "anthropic". If unset, Gemini is used when only GEMINI_KEY exists.
 const J = (c, b) => ({ statusCode: c, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
 
 async function askAnthropic(system, parts, max) {
@@ -19,8 +19,8 @@ async function askAnthropic(system, parts, max) {
 }
 
 async function askGemini(system, parts, max) {
-  const key = process.env.GEMINI_API_KEY;
-  if (!key) throw new Error('Server is missing GEMINI_API_KEY');
+  const key = (process.env.GEMINI_KEY || process.env.GEMINI_API_KEY || '').trim();
+  if (!key) throw new Error('Server is missing GEMINI_KEY');
   const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
   const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
     method: 'POST',
@@ -74,8 +74,10 @@ exports.handler = async (ev) => {
 
   let text;
   try {
-    text = (process.env.AI_PROVIDER || 'anthropic').toLowerCase() === 'gemini'
-      ? await askGemini(system, parts, max) : await askAnthropic(system, parts, max);
+    // Provider: AI_PROVIDER if set, otherwise Gemini when only a Gemini key exists.
+    const hasGemini = !!(process.env.GEMINI_KEY || process.env.GEMINI_API_KEY);
+    const provider = (process.env.AI_PROVIDER || (hasGemini && !process.env.ANTHROPIC_API_KEY ? 'gemini' : 'anthropic')).toLowerCase();
+    text = provider === 'gemini' ? await askGemini(system, parts, max) : await askAnthropic(system, parts, max);
   } catch (e) { return J(502, { error: e.message }); }
 
   if (b.mode === 'syllabus') {
