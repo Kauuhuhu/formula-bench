@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Formula Bench – Engineering formula explorer</title>
+<meta name="description" content="Engineering, physics, maths and calculus formulas with calculators, flashcards, mock tests and an AI tutor.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+:root{--bg:#EDF1F4;--panel:#fff;--ink:#12263A;--mut:#5B6E80;--line:#C9D4DD;--acc:#0A6EBD;--acc2:#E4F0FA;--ok:#16794E;--bad:#B7342F;--grid:rgba(10,110,189,.07);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D1A27;--panel:#142333;--ink:#E4EDF4;--mut:#93A6B7;--line:#2A3E52;--acc:#5DB4F5;--acc2:#16324A;--ok:#4CC38A;--bad:#F2736E;--grid:rgba(93,180,245,.07);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0D1A27;--panel:#142333;--ink:#E4EDF4;--mut:#93A6B7;--line:#2A3E52;--acc:#5DB4F5;--acc2:#16324A;--ok:#4CC38A;--bad:#F2736E;--grid:rgba(93,180,245,.07);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:16px/1.5 'Archivo',system-ui,sans-serif}
+.mono,.eq,input,.res{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace}
+header{padding:20px 16px 8px;max-width:1100px;margin:auto}
+h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mut);margin:2px 0 0}
+#test{display:inline-block;margin-top:8px;padding:2px 10px;border:1px solid var(--line);border-radius:4px;font-size:.85rem;background:var(--panel)}
+nav{max-width:1100px;margin:12px auto 0;padding:0 16px;display:flex;gap:4px;overflow-x:auto;border-bottom:2px solid var(--line)}
+nav button{border:0;background:none;color:var(--mut);font:600 1rem 'Archivo',sans-serif;padding:10px 14px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+nav button.on{color:var(--acc);border-color:var(--acc)}
+main{max-width:1100px;margin:auto;padding:16px}
+section{display:none}section.on{display:block}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.layout{display:grid;grid-template-columns:280px 1fr;gap:16px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}#list{max-height:220px}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px}
+input,select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font-size:.95rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip,.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 12px;border-radius:4px;font:600 .9rem 'Archivo',sans-serif;cursor:pointer}
+.chip.on,.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.pri{color:var(--bg)}
+#list{overflow-y:auto}
+.item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);padding:9px 4px;cursor:pointer;font:inherit}
+.item.on{background:var(--acc2);font-weight:600}
+.item small{display:block;color:var(--mut);font-weight:400}
+.title{border:2px solid var(--ink);border-radius:2px;padding:14px 16px;position:relative;margin-bottom:12px}
+.title .tag{position:absolute;top:-1px;right:-1px;background:var(--ink);color:var(--bg);font-size:.8rem;padding:2px 10px}
+.eq{font-size:1.6rem;font-weight:700;margin:6px 0;overflow-x:auto}
+.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}
+.inputs label{font-size:.85rem;color:var(--mut)}
+.result{margin:12px 0;padding:12px;background:var(--acc2);border-left:5px solid var(--acc);font-size:1.2rem}
+.res{font-weight:700;font-size:1.5rem}
+.note{color:var(--mut);font-size:.9rem}
+.ex{padding:10px 12px;border:1px dashed var(--line);border-radius:4px;font-size:.92rem}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+h3{margin:18px 0 6px;font-size:1.05rem}
+svg{width:100%;height:auto;background:var(--bg);border:1px solid var(--line);border-radius:4px}
+.card{min-height:230px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer;gap:6px}
+.card .eq{font-size:2rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opts button{text-align:left;padding:12px;font:600 1rem 'JetBrains Mono',monospace}
+.opts button.right{border-color:var(--ok);background:var(--ok);color:var(--bg)}
+.opts button.wrong{border-color:var(--bad);background:var(--bad);color:var(--bg)}
+.stat{display:flex;gap:18px;flex-wrap:wrap;font-weight:600;margin-bottom:8px}
+.big{font-size:3rem;font-weight:800;margin:0}
+.panel{border-radius:12px;box-shadow:0 10px 28px -20px rgba(18,38,58,.5)}
+.chip,.btn,.item,nav button{transition:background .2s,color .2s,border-color .2s,transform .15s}
+.btn:hover,.chip:hover{transform:translateY(-1px)}
+section.on{animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes flip{from{opacity:0;transform:perspective(600px) rotateY(80deg)}to{opacity:1;transform:perspective(600px) rotateY(0)}}
+.card.flip{animation:flip .45s ease}
+.bar{height:10px;background:var(--acc2);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+textarea{width:100%;min-height:90px;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+.card{transition:box-shadow .25s,border-color .25s}.card.gok{border-color:var(--ok);box-shadow:0 0 0 3px var(--ok),0 0 36px var(--ok)}.card.gbad{border-color:var(--bad);box-shadow:0 0 0 3px var(--bad),0 0 36px var(--bad)}
+#gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--bg);padding:16px}#gate[hidden]{display:none}.gatebox{width:min(420px,100%)}.gatebox input{margin:4px 0 10px}
+.out{white-space:pre-wrap;margin-top:12px;padding:12px;background:var(--acc2);border-radius:6px;min-height:60px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="gate" hidden><div class="panel gatebox"><h2 style="margin-top:0">Formula Bench</h2><p class="note">Sign in to keep your syllabus, progress and uploads private to you.</p><label class="note" for="em">Email</label><input id="em" type="email" autocomplete="email"><label class="note" for="pw">Password (8 or more characters)</label><input id="pw" type="password" autocomplete="current-password"><div class="row" style="justify-content:flex-start"><button class="btn pri" id="gin">Sign in</button><button class="btn" id="gup">Create account</button></div><p class="note" id="gmsg" aria-live="polite"></p></div></div>
+<header>
+  <h1>Formula Bench</h1>
+  <p class="sub">Engineering formulas you can solve, graph and drill. Every formula is checked in your browser.</p>
+  <span id="test"></span> <button class="chip" id="theme">Theme: auto</button> <span id='hi' class='note'></span> <button class='chip' id='out' hidden>Sign out</button><div id='fod' class='sub' style='margin-top:6px'></div>
+</header>
+<nav id="tabs">
+  <button data-tab="explore" class="on">Explore</button>
+  <button data-tab="cards">Flashcards</button>
+  <button data-tab="quiz">Mock test</button>
+  <button data-tab="rapid">Rapid fire</button>
+  <button data-tab="syl">Syllabus</button>
+  <button data-tab="dash">Progress</button>
+  <button data-tab="ai">AI tutor</button>
+  <button data-tab="acct">Account</button>
+</nav>
+<main>
+<section id="explore" class="on">
+  <div class="layout">
+    <div class="panel">
+      <input id="q" type="search" placeholder="Search formulas or symbols" aria-label="Search formulas">
+      <div class="chips" id="branches"></div>
+      <div id="list"></div>
+    </div>
+    <div class="panel" id="detail"></div>
+  </div>
+</section>
+<section id="cards"><div class="panel"><div class="stat" id="fcstat"></div><div class="card panel" id="card" tabindex="0" role="button"></div><div class="row" id="fcbtn"></div></div></section>
+<section id="quiz"><div class="panel" id="quizbox"></div></section>
+<section id="rapid"><div class="panel" id="rapidbox"></div></section>
+<section id='syl'><div class='panel' id='sylbox'></div></section>
+<section id='dash'><div class='panel' id='dashbox'></div></section>
+<section id='acct'><div class='panel' id='acctbox'></div></section>
+<section id='ai'><div class='panel'><label for='aim' class='note'>What do you need?</label><select id='aim'><option>Solve this problem step by step</option><option>Explain it like I’m a first-year student</option><option>Give 3 new practice problems with answers</option><option>Derive the formula</option></select><textarea id='aiq' aria-label='Your question' placeholder='e.g. A 4 m beam carries 10 kN at mid-span. Find the deflection.' style='margin-top:10px'></textarea><div class='row' style='justify-content:flex-start'><button class='btn pri' id='aigo'>Ask AI tutor</button></div><div class='out' id='aiout' aria-live='polite'>AI answers can contain mistakes. Check numbers with the calculator in Explore.</div></div></section>
+</main>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="formulas-extra.js"></script>
+<script>
+const R_=8.314,D2R=Math.PI/180;
+const F=[
+{id:"ohm",n:"Ohm’s law",b:"Electrical",eq:"V = I × R",d:"Voltage across a resistor equals current times resistance.",v:{V:["Voltage","V",10],I:["Current","A",2],R:["Resistance","Ω",5]},s:{V:o=>o.I*o.R,I:o=>o.V/o.R,R:o=>o.V/o.I},x:["V",10],w:"Holds for ohmic conductors at constant temperature."},
+{id:"pow",n:"Electrical power",b:"Electrical",eq:"P = V × I",d:"Power delivered by a DC circuit element.",v:{P:["Power","W",36],V:["Voltage","V",12],I:["Current","A",3]},s:{P:o=>o.V*o.I,V:o=>o.P/o.I,I:o=>o.P/o.V},x:["P",36],w:"For AC circuits multiply by the power factor."},
+{id:"rc",n:"RC time constant",b:"Electrical",eq:"τ = R × C",d:"Time for a capacitor to reach 63.2% of its final charge.",v:{τ:["Time constant","s",0.01],R:["Resistance","Ω",10000],C:["Capacitance","F",0.000001]},s:{τ:o=>o.R*o.C,R:o=>o.τ/o.C,C:o=>o.τ/o.R},x:["τ",0.01],w:"Use farads, not microfarads, in the calculator."},
+{id:"ke",n:"Kinetic energy",b:"Mechanical",eq:"KE = ½ m v²",d:"Energy of a body of mass m moving at speed v.",v:{KE:["Kinetic energy","J",9],m:["Mass","kg",2],v:["Speed","m/s",3]},s:{KE:o=>.5*o.m*o.v**2,m:o=>2*o.KE/o.v**2,v:o=>Math.sqrt(2*o.KE/o.m)},x:["KE",9],w:"Speed is squared, so doubling speed quadruples energy."},
+{id:"fma",n:"Newton’s second law",b:"Mechanical",eq:"F = m × a",d:"Net force equals mass times acceleration.",v:{F:["Net force","N",20],m:["Mass","kg",10],a:["Acceleration","m/s²",2]},s:{F:o=>o.m*o.a,m:o=>o.F/o.a,a:o=>o.F/o.m},x:["F",20],w:"Use the net force, after friction and other opposing forces."},
+{id:"hk",n:"Hooke’s law",b:"Mechanical",eq:"F = k × x",d:"Force of a linear spring for a given extension.",v:{F:["Force","N",10],k:["Stiffness","N/m",200],x:["Extension","m",0.05]},s:{F:o=>o.k*o.x,k:o=>o.F/o.x,x:o=>o.F/o.k},x:["F",10],w:"Valid only inside the spring’s elastic limit."},
+{id:"proj",n:"Projectile range",b:"Mechanical",eq:"R = v² sin(2θ) / g",d:"Horizontal range on level ground, no air drag.",v:{R:["Range","m",35.312],v:["Launch speed","m/s",20],θ:["Launch angle","°",30],g:["Gravity","m/s²",9.81]},s:{R:o=>o.v**2*Math.sin(2*o.θ*D2R)/o.g,v:o=>Math.sqrt(o.R*o.g/Math.sin(2*o.θ*D2R)),θ:o=>Math.asin(o.R*o.g/o.v**2)*90/Math.PI,g:o=>o.v**2*Math.sin(2*o.θ*D2R)/o.R},x:["R",35.312],w:"Range is greatest at 45°. Angle is in degrees."},
+{id:"str",n:"Normal stress",b:"Civil",eq:"σ = F / A",d:"Axial force spread over a cross-section.",v:{σ:["Stress","Pa",50000000],F:["Axial force","N",5000],A:["Area","m²",0.0001]},s:{σ:o=>o.F/o.A,F:o=>o.σ*o.A,A:o=>o.F/o.σ},x:["σ",5e7],w:"1 MPa = 10⁶ Pa. Convert mm² to m² first."},
+{id:"beam",n:"Beam mid-span deflection",b:"Civil",eq:"δ = F L³ / (48 E I)",d:"Simply supported beam with a point load at the centre.",v:{δ:["Deflection","m",0.008333],F:["Point load","N",10000],L:["Span","m",4],E:["Young’s modulus","Pa",200000000000],I:["Second moment of area","m⁴",0.000008]},s:{δ:o=>o.F*o.L**3/(48*o.E*o.I),F:o=>o.δ*48*o.E*o.I/o.L**3,L:o=>Math.cbrt(o.δ*48*o.E*o.I/o.F),E:o=>o.F*o.L**3/(48*o.δ*o.I),I:o=>o.F*o.L**3/(48*o.δ*o.E)},x:["δ",0.0083333],w:"Deflection grows with the cube of the span."},
+{id:"bend",n:"Bending stress",b:"Civil",eq:"σ = M y / I",d:"Flexural stress at distance y from the neutral axis.",v:{σ:["Bending stress","Pa",250000000],M:["Moment","N·m",20000],y:["Distance from axis","m",0.1],I:["Second moment of area","m⁴",0.000008]},s:{σ:o=>o.M*o.y/o.I,M:o=>o.σ*o.I/o.y,y:o=>o.σ*o.I/o.M,I:o=>o.M*o.y/o.σ},x:["σ",2.5e8],w:"Maximum stress occurs at the outermost fibre."},
+{id:"re",n:"Reynolds number",b:"Thermal & fluids",eq:"Re = ρ v D / μ",d:"Ratio of inertial to viscous forces in a pipe flow.",v:{Re:["Reynolds number","–",100000],ρ:["Density","kg/m³",1000],v:["Velocity","m/s",2],D:["Diameter","m",0.05],μ:["Dynamic viscosity","Pa·s",0.001]},s:{Re:o=>o.ρ*o.v*o.D/o.μ,ρ:o=>o.Re*o.μ/(o.v*o.D),v:o=>o.Re*o.μ/(o.ρ*o.D),D:o=>o.Re*o.μ/(o.ρ*o.v),μ:o=>o.ρ*o.v*o.D/o.Re},x:["Re",1e5],w:"Pipe flow is laminar below about 2300 and turbulent above about 4000."},
+{id:"gas",n:"Ideal gas law",b:"Thermal & fluids",eq:"P V = n R T",d:"State of an ideal gas. R = 8.314 J/(mol·K) is built in.",v:{P:["Pressure","Pa",99768],n:["Amount","mol",1],T:["Temperature","K",300],V:["Volume","m³",0.025]},s:{P:o=>o.n*R_*o.T/o.V,V:o=>o.n*R_*o.T/o.P,n:o=>o.P*o.V/(R_*o.T),T:o=>o.P*o.V/(o.n*R_)},x:["P",99768],w:"Temperature must be absolute (kelvin)."},
+{id:"cond",n:"Conduction heat flow",b:"Thermal & fluids",eq:"Q = k A ΔT / L",d:"Steady heat flow through a flat wall.",v:{Q:["Heat rate","W",800],k:["Conductivity","W/m·K",50],A:["Area","m²",0.02],ΔT:["Temp. difference","K",80],L:["Thickness","m",0.1]},s:{Q:o=>o.k*o.A*o.ΔT/o.L,k:o=>o.Q*o.L/(o.A*o.ΔT),A:o=>o.Q*o.L/(o.k*o.ΔT),ΔT:o=>o.Q*o.L/(o.k*o.A),L:o=>o.k*o.A*o.ΔT/o.Q},x:["Q",800],w:"Assumes one-dimensional, steady conduction."},
+{id:"car",n:"Carnot efficiency",b:"Thermal & fluids",eq:"η = 1 − Tc / Th",d:"Upper limit on heat-engine efficiency between two reservoirs.",v:{η:["Efficiency","–",0.5],Tc:["Cold reservoir","K",300],Th:["Hot reservoir","K",600]},s:{η:o=>1-o.Tc/o.Th,Tc:o=>(1-o.η)*o.Th,Th:o=>o.Tc/(1-o.η)},x:["η",0.5],w:"Temperatures must be in kelvin."},
+{id:'vd',n:'Voltage divider',b:'Electronics',eq:'Vout = Vin × R2 / (R1 + R2)',d:'Output of two series resistors across a source.',v:{Vout:['Output voltage','V',4],Vin:['Input voltage','V',12],R1:['Upper resistor','Ω',10000],R2:['Lower resistor','Ω',5000]},s:{Vout:o=>o.Vin*o.R2/(o.R1+o.R2),Vin:o=>o.Vout*(o.R1+o.R2)/o.R2,R1:o=>o.R2*(o.Vin/o.Vout-1),R2:o=>o.Vout*o.R1/(o.Vin-o.Vout)},x:['Vout',4],w:'The next stage must draw far less current than the divider.'},
+{id:'par',n:'Two resistors in parallel',b:'Electronics',eq:'Req = R1 R2 / (R1 + R2)',d:'Equivalent resistance of two parallel resistors.',v:{Req:['Equivalent resistance','Ω',75],R1:['Resistor 1','Ω',100],R2:['Resistor 2','Ω',300]},s:{Req:o=>o.R1*o.R2/(o.R1+o.R2),R1:o=>o.Req*o.R2/(o.R2-o.Req),R2:o=>o.Req*o.R1/(o.R1-o.Req)},x:['Req',75],w:'The result is always smaller than the smaller resistor.'},
+{id:'lc',n:'LC resonance',b:'Electronics',eq:'f = 1 / (2π √(L C))',d:'Resonant frequency of an ideal LC circuit.',v:{f:['Frequency','Hz',15915.49],L:['Inductance','H',0.001],C:['Capacitance','F',0.0000001]},s:{f:o=>1/(2*Math.PI*Math.sqrt(o.L*o.C)),L:o=>1/((2*Math.PI*o.f)**2*o.C),C:o=>1/((2*Math.PI*o.f)**2*o.L)},x:['f',15915.49],w:'Real inductors and capacitors have losses that shift the peak.'},
+{id:'shn',n:'Shannon–Hartley capacity',b:'Electronics',eq:'C = B log₂(1 + SNR)',d:'Maximum error-free data rate of a noisy channel.',v:{C:['Capacity','bit/s',32000],B:['Bandwidth','Hz',4000],SNR:['Signal-to-noise ratio','–',255]},s:{C:o=>o.B*Math.log2(1+o.SNR),B:o=>o.C/Math.log2(1+o.SNR),SNR:o=>2**(o.C/o.B)-1},x:['C',32000],w:'SNR is a plain ratio here, not decibels.'},
+{id:'amd',n:'Amdahl’s law',b:'Computer Science',eq:'S = 1 / ((1 − p) + p / n)',d:'Speedup when a fraction p of a program runs on n processors.',v:{S:['Speedup','×',2.5],p:['Parallel fraction','–',0.8],n:['Processors','–',4]},s:{S:o=>1/((1-o.p)+o.p/o.n),p:o=>(1-1/o.S)/(1-1/o.n),n:o=>o.p/(1/o.S-(1-o.p))},x:['S',2.5],w:'The serial part caps speedup at 1 / (1 − p).'},
+{id:'amat',n:'Average memory access time',b:'Computer Science',eq:'AMAT = t + m × P',d:'Hit time plus the expected cost of cache misses.',v:{AMAT:['Average access time','ns',6],t:['Hit time','ns',1],m:['Miss rate','–',0.05],P:['Miss penalty','ns',100]},s:{AMAT:o=>o.t+o.m*o.P,t:o=>o.AMAT-o.m*o.P,m:o=>(o.AMAT-o.t)/o.P,P:o=>(o.AMAT-o.t)/o.m},x:['AMAT',6],w:'Miss rate is a fraction (0.05), not a percentage.'},
+{id:'cpu',n:'CPU execution time',b:'Computer Science',eq:'T = IC × CPI / f',d:'Time to run a program from instruction count, cycles per instruction and clock rate.',v:{T:['Execution time','s',1],IC:['Instruction count','–',1000000000],CPI:['Cycles per instruction','–',2],f:['Clock rate','Hz',2000000000]},s:{T:o=>o.IC*o.CPI/o.f,IC:o=>o.T*o.f/o.CPI,CPI:o=>o.T*o.f/o.IC,f:o=>o.IC*o.CPI/o.T},x:['T',1],w:'Use hertz, so 2 GHz is 2000000000.'},
+{id:'bits',n:'Bits to address N items',b:'Computer Science',eq:'bits = log₂(N)',d:'Number of address bits needed for N locations.',v:{bits:['Address bits','–',10],N:['Locations','–',1024]},s:{bits:o=>Math.log2(o.N),N:o=>2**o.bits},x:['bits',10],w:'Round up when N is not a power of two.'},
+{id:'lit',n:'Little’s law',b:'Computer Science',eq:'L = λ × W',d:'Average items in a system from arrival rate and time spent.',v:{L:['Items in system','–',10],λ:['Arrival rate','1/s',50],W:['Time in system','s',0.2]},s:{L:o=>o.λ*o.W,λ:o=>o.L/o.W,W:o=>o.L/o.λ},x:['L',10],w:'Holds for any stable system in steady state.'},
+{id:'mol',n:'Molarity',b:'Chemical',eq:'M = n / V',d:'Moles of solute per litre of solution.',v:{M:['Molarity','mol/L',0.25],n:['Moles','mol',0.5],V:['Volume','L',2]},s:{M:o=>o.n/o.V,n:o=>o.M*o.V,V:o=>o.n/o.M},x:['M',0.25],w:'Use the volume of the final solution, not the solvent alone.'},
+{id:'heat',n:'Sensible heat',b:'Chemical',eq:'Q = m × c × ΔT',d:'Heat needed to change the temperature of a substance.',v:{Q:['Heat','J',83720],m:['Mass','kg',2],c:['Specific heat','J/kg·K',4186],ΔT:['Temperature change','K',10]},s:{Q:o=>o.m*o.c*o.ΔT,m:o=>o.Q/(o.c*o.ΔT),c:o=>o.Q/(o.m*o.ΔT),ΔT:o=>o.Q/(o.m*o.c)},x:['Q',83720],w:'No phase change may occur between the two temperatures.'}
+];
+F.push(...(window.EXTRA||[]));
+const $=s=>document.querySelector(s);
+const fmt=x=>{if(!isFinite(x))return"—";if(x===0)return"0";const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(3).replace("e+","e");return String(parseFloat(x.toPrecision(5)))};
+const pick=a=>a[Math.random()*a.length|0];
+const shuffle=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+const defs=f=>Object.fromEntries(Object.keys(f.v).map(k=>[k,f.v[k][2]]));
+const close=(a,b)=>Math.abs(a-b)<=1e-4*Math.abs(b)+1e-12;
+function selfTest(f){
+  const d=defs(f),[xk,xe]=f.x,out=f.s[xk](d);
+  if(!close(out,xe))return{ok:false,n:0};
+  const c={...d,[xk]:out};let n=0;
+  for(const j of Object.keys(f.v)){if(j===xk)continue;if(!close(f.s[j](c),d[j]))return{ok:false,n};n++}
+  return{ok:true,n:n+1};
+}
+const tests=F.map(selfTest);
+$("#test").textContent=`Self-tests: ${tests.filter(t=>t.ok).length} of ${F.length} formulas verified`;
+
+/* tabs */
+$("#tabs").onclick=e=>{const t=e.target.dataset.tab;if(!t)return;
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b===e.target));
+  document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===t));
+  if(t==='acct')drawAcct();if(t==='dash')drawDash();if(t==='syl'){drawSyl();showFiles()}if(t==="cards"&&!fc)nextCard();if(t==='quiz'&&!qz)quizHome();if(t==="rapid"&&!rf)rapidHome();};
+
+/* explore */
+let cur=F[0],tgt="V",vals=defs(cur),branch="All";
+const BR=["All",...new Set(F.map(f=>f.b))];
+function renderBranches(){$("#branches").innerHTML=[...BR,'★ Starred'].map(b=>`<button class="chip ${b===branch?"on":""}" data-b="${b}">${b}</button>`).join("")}
+$("#branches").onclick=e=>{if(e.target.dataset.b){branch=e.target.dataset.b;renderBranches();renderList()}};
+$("#q").oninput=()=>renderList();
+function renderList(){
+  const q=$("#q").value.toLowerCase();
+  const L=F.filter(f=>(branch==="All"||(branch==='★ Starred'?(st.stars||[]).includes(f.id):f.b===branch))&&(f.n+f.eq+f.b).toLowerCase().includes(q));
+  $("#list").innerHTML=L.length?L.map(f=>`<button class="item ${f===cur?"on":""}" data-id="${f.id}">${f.n}<small class="mono">${f.eq}</small></button>`).join(""):"<p class='note'>No match. Try a symbol like σ or a branch name.</p>";
+}
+$("#list").onclick=e=>{const b=e.target.closest(".item");if(!b)return;cur=F.find(f=>f.id===b.dataset.id);tgt=cur.x[0];vals=defs(cur);renderList();renderDetail()};
+function renderDetail(){
+  const f=cur,keys=Object.keys(f.v),t=tests[F.indexOf(f)];
+  $("#detail").innerHTML=`
+  <div class="title"><span class="tag">${f.b}</span><b>${f.n}</b><div class="eq">${f.eq}</div><span>${f.d}</span></div>
+  <h3>Solve for</h3>
+  <div class="chips" id="tg">${keys.map(k=>`<button class="chip ${k===tgt?"on":""}" data-t="${k}" title="${f.v[k][0]}">${k}</button>`).join("")}</div>
+  <div class="inputs">${keys.filter(k=>k!==tgt).map(k=>`<div><label for="in-${k}">${k}: ${f.v[k][0]} (${f.v[k][1]})</label><input id="in-${k}" data-k="${k}" type="number" step="any" value="${vals[k]}"></div>`).join("")}</div>
+  <div class="result" aria-live="polite">${tgt} = <span class="res" id="res"></span> <span>${f.v[tgt][1]}</span></div>
+  <p class="note">Watch out: ${f.w}</p>
+  <div class="ex" id="ex"></div><div class='row' style='justify-content:flex-start'><button class='btn' id='askai'>Explain with AI tutor</button><button class='btn' id='star'>${(st.stars||[]).includes(f.id)?'★ Starred':'☆ Star'}</button></div>
+  <h3>Graph</h3>
+  <label for="xv" class="note">See how ${tgt} changes as you vary</label>
+  <select id="xv">${keys.filter(k=>k!==tgt).map(k=>`<option value="${k}">${k}: ${f.v[k][0]}</option>`).join("")}</select>
+  <div id="plot" style="margin-top:8px"></div>`;
+  const [xk,xe]=f.x,d=defs(f);
+  $("#ex").innerHTML=`<b>Tested example.</b> With ${Object.keys(d).filter(k=>k!==xk).map(k=>`${k} = ${fmt(d[k])} ${f.v[k][1]}`).join(", ")}, ${xk} = ${fmt(xe)} ${f.v[xk][1]}.<br>${t.ok?`<span class="ok">Passed: matches the hand calculation and all ${t.n} rearrangements recover the original values.</span>`:`<span class="bad">Failed self-test.</span>`}`;
+  $("#tg").onclick=e=>{if(e.target.dataset.t){tgt=e.target.dataset.t;renderDetail()}};
+  $("#detail").querySelectorAll("input").forEach(i=>i.oninput=()=>{vals[i.dataset.k]=parseFloat(i.value);update()});
+  $("#xv").onchange=update;$('#star').onclick=()=>{const s=st.stars||(st.stars=[]),i=s.indexOf(f.id);if(i<0)s.push(f.id);else s.splice(i,1);try{localStorage.setItem('fb-st',JSON.stringify(st))}catch(e){}cloud();renderDetail()};$('#askai').onclick=()=>{$('#aiq').value='Explain '+f.n+' ('+f.eq+') and show a worked example.';document.querySelector('[data-tab=ai]').click()};
+  update();
+}
+function update(){
+  const f=cur,y=f.s[tgt](vals);$("#res").textContent=fmt(y);
+  const xk=$("#xv").value,x0=vals[xk];
+  if(!isFinite(x0)){$("#plot").textContent="Enter a number to see the graph.";return}
+  const base=x0||1,lo=base*.2,hi=base*2,pts=[];
+  for(let i=0;i<=60;i++){const x=lo+(hi-lo)*i/60,v=f.s[tgt]({...vals,[xk]:x});if(isFinite(v))pts.push([x,v])}
+  if(pts.length<2){$("#plot").textContent="No valid curve for these values.";return}
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  const xa=Math.min(...xs),xb=Math.max(...xs);let ya=Math.min(...ys),yb=Math.max(...ys);if(ya===yb){ya-=1;yb+=1}
+  const W=420,H=210,L=14,Rr=10,T=12,B=34,sx=x=>L+(x-xa)/(xb-xa)*(W-L-Rr),sy=v=>H-B-(v-ya)/(yb-ya)*(H-B-T);
+  const path=pts.map((p,i)=>(i?"L":"M")+sx(p[0]).toFixed(1)+" "+sy(p[1]).toFixed(1)).join("");
+  const cur_=isFinite(y)&&y>=ya&&y<=yb?`<circle cx="${sx(x0)}" cy="${sy(y)}" r="6" fill="var(--acc)" stroke="var(--panel)" stroke-width="2"/>`:"";
+  $("#plot").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Graph of ${tgt} against ${xk}"><line x1="${L}" y1="${H-B}" x2="${W-Rr}" y2="${H-B}" stroke="var(--line)"/><path d="${path}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>${cur_}<g fill="var(--mut)" font-size="11" font-family="JetBrains Mono,monospace"><text x="${L}" y="${H-18}">${fmt(xa)}</text><text x="${W-Rr}" y="${H-18}" text-anchor="end">${fmt(xb)}</text><text x="${W/2}" y="${H-4}" text-anchor="middle">${xk} (${f.v[xk][1]}) → ${tgt}: ${fmt(ya)} to ${fmt(yb)}</text></g></svg>`;
+}
+
+/* flashcards: Leitner boxes */
+let box={};try{box=JSON.parse(localStorage.getItem("fb-box")||"{}")}catch(e){}
+const saveBox=()=>{try{localStorage.setItem("fb-box",JSON.stringify(box))}catch(e){}cloud()};
+let fc=null,flip=false;
+function nextCard(){
+  const m=Math.min(...P().map(f=>box[f.id]||0)),pool=P().filter(f=>(box[f.id]||0)===m&&f!==fc),p=pool.length?pool:P();
+  fc=pick(p);flip=false;drawCard();
+}
+function drawCard(){
+  const mastered=F.filter(f=>(box[f.id]||0)>=3).length;
+  $("#fcstat").innerHTML=`<span>Mastered: ${mastered} of ${F.length}</span><span>This card: level ${box[fc.id]||0} of 4</span>`;
+  $("#card").innerHTML=flip?`<span class="note">${fc.n}</span><div class="eq">${fc.eq}</div><span class="note">${Object.keys(fc.v).map(k=>`${k} = ${fc.v[k][0].toLowerCase()} (${fc.v[k][1]})`).join(" · ")}</span>`:`<span class="note">${fc.b}</span><b style="font-size:1.5rem">${fc.n}</b><span class="note">Write the formula, then tap to check.</span>`;
+  $("#fcbtn").innerHTML=flip?`<button class="btn" id="miss">Missed it (←)</button><button class="btn pri" id="got">Got it (→)</button>`:`<button class="btn pri" id="show">Show formula</button>`;
+  const tog=()=>{flip=!flip;drawCard()};const cd=$('#card');cd.classList.remove('flip');void cd.offsetWidth;cd.classList.add('flip');
+  if(!flip)$("#show").onclick=tog;
+  else{$("#miss").onclick=()=>grade(false);$("#got").onclick=()=>grade(true)}
+}
+$("#card").onclick=()=>{flip=!flip;drawCard()};
+$("#card").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flip=!flip;drawCard()}};
+
+/* mock test */
+let qz=null;
+function makeQ(){
+  for(;;){
+    const f=pick(qpool||P()),keys=Object.keys(f.v),t=pick(keys),o={};
+    keys.forEach(k=>o[k]=f.v[k][2]*pick([.5,1,2,3]));
+    const a=f.s[t](o);if(!isFinite(a)||a<=0)continue;
+    const opts=shuffle([{t:fmt(a),ok:1},{t:fmt(a*2),tag:"a factor of 2 too high"},{t:fmt(a/2),tag:"a factor of 2 too low"},{t:fmt(a*10),tag:"a decimal-place slip (×10)"}]);
+    if(new Set(opts.map(x=>x.t)).size<4)continue;
+    return{f,t,o,keys,opts,a};
+  }
+}
+let qpool=null;
+function quizHome(){if(qz&&qz.tm)clearInterval(qz.tm);qz=null;qpool=null;
+const op=(v,t,s)=>`<option value='${v}'${s?' selected':''}>${t}</option>`;
+$('#quizbox').innerHTML=`<h3 style='margin-top:0'>Build your mock test</h3><div class='grid2'><div><label class='note' for='qn'>Number of questions</label><select id='qn'>${[5,10,15,20].map(n=>op(n,n,n===10)).join('')}</select></div><div><label class='note' for='qsrc'>Formulas from</label><select id='qsrc'>${op('all','Everything')}${scope?op('scope','My current study set',1):''}${(st.stars||[]).length?op('star','Starred formulas'):''}${syl.map((c,i)=>op('c'+i,'Chapter: '+esc(c.t))).join('')}${BR.slice(1).map(b=>op('b'+b,'Branch: '+esc(b))).join('')}</select></div><div><label class='note' for='qtm'>Timer</label><select id='qtm'>${[[0,'No timer'],[5,'5 minutes'],[10,'10 minutes'],[20,'20 minutes']].map(([v,t])=>op(v,t)).join('')}</select></div></div><div class='row' style='justify-content:flex-start'><button class='btn pri' id='qgo'>Start test</button></div>${(st.tests||[]).length?`<h3>Recent tests</h3>${st.tests.slice(0,5).map(t=>`<p class='note' style='margin:2px 0'>${t.d}: ${t.s} of ${t.n}, ${esc(t.src)}</p>`).join('')}`:''}`;
+$('#qgo').onclick=startQuiz}
+function startQuiz(){const v=$('#qsrc').value,n=+$('#qn').value,min=+$('#qtm').value;let ids=null;const src=$('#qsrc').selectedOptions[0].textContent;
+if(v==='scope')ids=scope;else if(v==='star')ids=st.stars;else if(v[0]==='c')ids=syl[+v.slice(1)].ids;else if(v[0]==='b')ids=F.filter(f=>f.b===v.slice(1)).map(f=>f.id);
+qpool=ids&&ids.length?F.filter(f=>ids.includes(f.id)):F;
+qz={i:0,score:0,qs:Array.from({length:n},makeQ),weak:{},src,left:min*60};
+if(min)qz.tm=setInterval(()=>{qz.left--;const el=$('#qt');if(el)el.textContent=Math.floor(qz.left/60)+':'+String(qz.left%60).padStart(2,'0');if(qz.left<=0){clearInterval(qz.tm);qz.i=qz.qs.length;drawQ()}},1000);
+drawQ()}
+function logTest(){if(qz.logged)return;qz.logged=1;(st.tests||(st.tests=[])).unshift({d:today(),s:qz.score,n:qz.qs.length,src:qz.src});st.tests=st.tests.slice(0,8);try{localStorage.setItem('fb-st',JSON.stringify(st))}catch(e){}cloud()}
+function drawQ(){
+  if(qz.i>=qz.qs.length){
+    clearInterval(qz.tm);logTest();const w=Object.entries(qz.weak);
+    $("#quizbox").innerHTML=`<p class="big">${qz.score} / ${qz.qs.length}</p><p>${w.length?`Review these areas: <b>${w.map(x=>x[0]).join(", ")}</b>.`:"Clean sheet. Nothing to review."}</p><button class="btn pri" id="again">New test</button>`;
+    $("#again").onclick=quizHome;return;
+  }
+  const q=qz.qs[qz.i];
+  $("#quizbox").innerHTML=`<div class="stat"><span>Question ${qz.i+1} of ${qz.qs.length}</span><span>Score ${qz.score}</span>${qz.left>0?`<span id='qt'>${Math.floor(qz.left/60)}:${String(qz.left%60).padStart(2,'0')}</span>`:''}</div>
+  <p><b>${q.f.n}</b> <span class="eq" style="font-size:1rem">${q.f.eq}</span></p>
+  <p>Given ${q.keys.filter(k=>k!==q.t).map(k=>`${k} = ${fmt(q.o[k])} ${q.f.v[k][1]}`).join(", ")}, find <b>${q.t}</b> (${q.f.v[q.t][0].toLowerCase()}) in ${q.f.v[q.t][1]}.</p>
+  <div class="opts" id="qo">${q.opts.map((o,i)=>`<button class="btn" data-i="${i}">${o.t}</button>`).join("")}</div><p id="fb" aria-live="polite"></p>`;
+  $("#qo").onclick=e=>{const i=e.target.dataset.i;if(i===undefined||q.done)return;q.done=1;
+    const o=q.opts[i];[...$("#qo").children].forEach((b,j)=>{if(q.opts[j].ok)b.classList.add("right");else if(j==i)b.classList.add("wrong")});
+    rec(q.f.b,!!o.ok);if(o.ok)qz.score++;else qz.weak[q.f.b]=1;
+    $("#fb").innerHTML=(o.ok?`<span class="ok">Correct.</span>`:`<span class="bad">Not quite.</span> Your answer was ${o.tag}. Re-check the powers and rearrangement in ${q.f.eq}.`)+` <button class="btn pri" id="nx">${qz.i+1<qz.qs.length?"Next":"See score"}</button>`;
+    $("#nx").onclick=()=>{qz.i++;drawQ()}};
+}
+
+/* rapid fire */
+let rf=null,best=0;try{best=+localStorage.getItem("fb-best")||0}catch(e){}
+function rapidHome(){rf={};$("#rapidbox").innerHTML=`<p class="big">${best}</p><p>Best score. You get 60 seconds to match formulas to names. Each correct answer is worth 10 points, plus a bonus for every answer in a row.</p><button class="btn pri" id="go">Start</button>`;$("#go").onclick=rapidStart}
+function rapidStart(){rf={t:60,score:0,streak:0,run:1};rf.timer=setInterval(()=>{rf.t--;if(rf.t<=0)rapidEnd();else $("#clock").textContent=rf.t+"s"},1000);rapidQ()}
+function rapidQ(){
+  const f=pick(P()),asName=Math.random()<.5,opts=shuffle([f,...shuffle(F.filter(x=>x!==f)).slice(0,3)]);
+  $("#rapidbox").innerHTML=`<div class="stat"><span id="clock">${rf.t}s</span><span>Score ${rf.score}</span><span>Streak ${rf.streak}</span></div>
+  <p class="note">${asName?"Which formula is this?":"Which equation is this?"}</p><p class="eq" style="font-size:${asName?"1.8rem":"1.4rem"}">${asName?f.n:f.eq}</p>
+  <div class="opts">${opts.map((o,i)=>`<button class="btn" data-i="${i}">${asName?o.eq:o.n}</button>`).join("")}</div>`;
+  $("#rapidbox .opts").onclick=e=>{const i=e.target.dataset.i;if(i===undefined||!rf.run)return;
+    rec(f.b,opts[i]===f);if(opts[i]===f){rf.streak++;rf.score+=10+Math.min(rf.streak-1,10)*2}else rf.streak=0;
+    rapidQ()};
+}
+function rapidEnd(){
+  clearInterval(rf.timer);const s=rf.score,nb=s>best;if(nb){best=s;try{localStorage.setItem("fb-best",s)}catch(e){}}
+  $("#rapidbox").innerHTML=`<p class="big">${s}</p><p>${nb?"New best score.":`Best: ${best}.`}</p><button class="btn pri" id="go">Play again</button>`;$("#go").onclick=rapidStart;rf.run=0;
+}
+/* theme */
+let th='auto';try{th=localStorage.getItem('fb-th')||'auto'}catch(e){}
+function setTh(){const r=document.documentElement;if(th==='auto')r.removeAttribute('data-theme');else r.dataset.theme=th;$('#theme').textContent='Theme: '+th}
+$('#theme').onclick=()=>{th={auto:'light',light:'dark',dark:'auto'}[th];try{localStorage.setItem('fb-th',th)}catch(e){}setTh();cloud()};setTh();
+/* syllabus */
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const U={'Custom (build my own)':[],'SPPU Pune – First Year (starter)':[['Basic electrical',['ohm','pow','rc']],['Engineering mechanics',['fma','hk','ke','proj']],['Strength of materials',['str','bend']]],'Mumbai University – First Year (starter)':[['DC circuits',['ohm','pow','par']],['Mechanics',['fma','ke','proj']],['Thermodynamics',['gas','car','heat']]],'GATE – Computer Science (starter)':[['Computer organisation',['amd','amat','cpu']],['Systems and networks',['shn','lit','bits']]],'GATE – Civil (starter)':[['Strength of materials',['str','bend','beam']],['Fluid mechanics',['re']]]};
+let syl=[],scope=null;try{syl=JSON.parse(localStorage.getItem('fb-syl')||'[]');scope=JSON.parse(localStorage.getItem('fb-scope')||'null')}catch(e){}
+const P=()=>scope?F.filter(f=>scope.includes(f.id)):F;
+const save2=()=>{try{localStorage.setItem('fb-syl',JSON.stringify(syl));localStorage.setItem('fb-scope',JSON.stringify(scope))}catch(e){}cloud()};
+function drawSyl(){
+$('#sylbox').innerHTML=`<h3 style='margin-top:0'>Choose a curriculum</h3><div class='row' style='justify-content:flex-start'><select id='pre' style='max-width:340px' aria-label='Curriculum'>${Object.keys(U).map(k=>`<option>${k}</option>`).join('')}</select><button class='btn' data-a='load'>Load</button><button class='btn' data-a='all'>Study everything</button></div><p class='note'>Starter outlines match common university courses to the formulas in this app. They are not official syllabi, so edit them to fit yours.</p><p><b>Studying now:</b> ${scope?scope.length+' formulas':'all '+F.length+' formulas'}. Flashcards, mock tests and rapid fire use this set.</p>${syl.map((c,i)=>`<div class='ex' style='margin:8px 0'><b>${esc(c.t)}</b><div class='note'>${c.ids.map(id=>F.find(f=>f.id===id).n).join(', ')}</div><div class='row' style='justify-content:flex-start'><button class='btn pri' data-a='study' data-i='${i}'>Study this chapter</button><button class='btn' data-a='del' data-i='${i}'>Remove</button></div></div>`).join('')||'<p class=note>No chapters yet. Load a curriculum or add your own below.</p>'}<h3>Add a chapter</h3><input id='cn' placeholder='Chapter name, e.g. Unit 3: Beams' aria-label='Chapter name'><label class='note' for='cids'>Formulas in this chapter (hold Ctrl or Cmd to pick several)</label><select id='cids' multiple size='7'>${F.map(f=>`<option value='${f.id}'>${f.n} (${f.b})</option>`).join('')}</select><div class='row' style='justify-content:flex-start'><button class='btn pri' data-a='add'>Add chapter</button></div><h3>Upload your syllabus</h3><p class='note'>PDF, image or text file, up to 4 MB. Signed-in users also keep the file privately in their account. The AI turns it into chapters you can edit.</p><input type='file' id='upf' accept='.pdf,.txt,.md,image/png,image/jpeg,image/webp' aria-label='Upload syllabus'><div id='upmsg' class='note' aria-live='polite' style='margin:8px 0'></div><div id='upl'></div>`;
+}
+function setScope(s){scope=s;save2();fc=null;qz=null;if(rf&&rf.timer)clearInterval(rf.timer);rf=null;if(s)document.querySelector('[data-tab=cards]').click();else drawSyl()}
+$('#sylbox').onclick=e=>{const a=e.target.dataset.a,i=e.target.dataset.i;if(!a)return;
+if(a==='load')syl=U[$('#pre').value].map(([t,ids])=>({t,ids}));
+else if(a==='add'){const t=$('#cn').value.trim(),ids=[...$('#cids').selectedOptions].map(o=>o.value);if(!t||!ids.length){$('#cn').focus();return}syl.push({t,ids})}
+else if(a==='del')syl.splice(i,1);
+else if(a==='all'){setScope(null);return}
+else if(a==='study'){setScope(syl[i].ids);return}
+save2();drawSyl()};
+/* uploads */
+const BUCKET='syllabi';let pend=null;
+const readB64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=rej;r.readAsDataURL(f)});
+async function showFiles(){const box=$('#upl');if(!box||!SB||!uid)return;box.textContent='';const {data}=await SB.storage.from(BUCKET).list(uid,{sortBy:{column:'created_at',order:'desc'}});
+for(const f of data||[]){const p=document.createElement('p');p.className='note';p.textContent=f.name.replace(/^\d+-/,'')+' ';for(const [u,l] of [['dl','Download'],['rm','Remove']]){const b=document.createElement('button');b.className='chip';b.textContent=l;b.dataset.u=u;b.dataset.p=uid+'/'+f.name;p.append(b)}box.append(p)}}
+$('#sylbox').addEventListener('change',async e=>{if(e.target.id!=='upf')return;const f=e.target.files[0],m=$('#upmsg');if(!f)return;
+if(f.size>4e6){m.textContent='That file is over 4 MB. Please choose a smaller one.';return}
+pend=f;let t='Selected '+f.name+'. ';
+if(SB&&uid){const {error}=await SB.storage.from(BUCKET).upload(uid+'/'+Date.now()+'-'+f.name.replace(/[^\w.-]/g,'_'),f);t+=error?'Could not save it: '+error.message+'. ':'Saved to your files. '}
+m.textContent=t;const b=document.createElement('button');b.className='btn pri';b.textContent='Import chapters with AI';b.dataset.u='imp';m.append(b);showFiles()});
+$('#sylbox').addEventListener('click',async e=>{const u=e.target.dataset.u;if(!u)return;
+if(u==='imp'&&pend){const m=$('#upmsg');m.textContent='Reading your syllabus\u2026';
+try{const b64=await readB64(pend),j=await api({mode:'syllabus',type:pend.type||'text/plain',b64,lib:F.map(f=>f.id+': '+f.n+' ('+f.b+')').join('\n')});
+syl=syl.concat(j.chapters);save2();drawSyl();showFiles();$('#upmsg').textContent='Imported '+j.chapters.length+' chapters. Review them above.'}catch(x){m.textContent='Import failed: '+x.message}}
+else if(u==='dl'){const {data}=await SB.storage.from(BUCKET).createSignedUrl(e.target.dataset.p,60);if(data)window.open(data.signedUrl,'_blank','noopener')}
+else if(u==='rm'){await SB.storage.from(BUCKET).remove([e.target.dataset.p]);showFiles()}});
+/* progress */
+let st={b:{},days:[]};try{st=JSON.parse(localStorage.getItem('fb-st'))||st}catch(e){}
+const today=()=>new Date().toISOString().slice(0,10);
+function rec(b,ok){const x=st.b[b]||(st.b[b]={a:0,c:0});x.a++;if(ok)x.c++;if(!st.days.includes(today()))st.days.push(today());try{localStorage.setItem('fb-st',JSON.stringify(st))}catch(e){}cloud()}
+function dayStreak(){let n=0;const d=new Date();for(;;){const k=d.toISOString().slice(0,10);if(st.days.includes(k)){n++;d.setDate(d.getDate()-1)}else if(n===0&&k===today())d.setDate(d.getDate()-1);else break}return n}
+function drawDash(){
+const t=Object.values(st.b).reduce((s,x)=>({a:s.a+x.a,c:s.c+x.c}),{a:0,c:0});
+const rows=BR.slice(1).map(b=>{const x=st.b[b]||{a:0,c:0};return{b,x,p:x.a?Math.round(100*x.c/x.a):0,m:F.filter(f=>f.b===b&&(box[f.id]||0)>=3).length,n:F.filter(f=>f.b===b).length}});
+const w=rows.filter(r=>r.x.a>=3).sort((a,b)=>a.p-b.p)[0];
+$('#dashbox').innerHTML=`<div class='grid2'><div><p class='big'>${dayStreak()}</p>day streak</div><div><p class='big'>${t.a?Math.round(100*t.c/t.a):0}%</p>accuracy over ${t.a} answers</div><div><p class='big'>${F.filter(f=>(box[f.id]||0)>=3).length}/${F.length}</p>flashcards mastered</div></div><h3>By branch</h3>${rows.map(r=>`<p style='margin:10px 0 2px'><b>${r.b}</b> <span class='note'>${r.x.a?r.p+'% of '+r.x.a+' answers':'no answers yet'}, ${r.m} of ${r.n} cards mastered</span></p><div class='bar'><i style='width:${r.p}%'></i></div>`).join('')}<p class='ex' style='margin-top:16px'>${w?`Focus next on <b>${w.b}</b>: your accuracy there is ${w.p}%.`:'Answer a few quiz or rapid-fire questions and a recommendation will appear here.'}</p><div class='row' style='justify-content:flex-start'><button class='btn' data-a='reset'>Reset progress</button></div>`;
+}
+$('#dashbox').onclick=e=>{if(e.target.dataset.a!=='reset')return;if(!e.target.dataset.s){e.target.dataset.s=1;e.target.textContent='Click again to erase all progress';return}st={b:{},days:[]};box={};try{localStorage.setItem('fb-st',JSON.stringify(st))}catch(x){}saveBox();drawDash()};
+/* backend calls */
+const SB=window.CFG&&CFG.SUPABASE_URL&&window.supabase?supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY):null;
+async function api(body){const h={'Content-Type':'application/json'};if(SB){const x=(await SB.auth.getSession()).data.session;if(x)h.Authorization='Bearer '+x.access_token}
+const r=await fetch('/.netlify/functions/ai',{method:'POST',headers:h,body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Request failed');return j}
+$('#aigo').onclick=async()=>{const q=$('#aiq').value.trim(),o=$('#aiout');if(!q)return;o.textContent='Thinking\u2026';
+try{const j=await api({mode:'tutor',task:$('#aim').value,q,lib:F.map(f=>f.n+': '+f.eq).join('; ')});o.textContent=j.text}catch(e){o.textContent='The AI tutor could not answer: '+e.message}};
+/* flashcard glow + keys */
+let gl=0;
+function grade(ok){if(gl)return;gl=1;box[fc.id]=ok?Math.min((box[fc.id]||0)+1,4):0;rec(fc.b,ok);saveBox();const c=$('#card');c.classList.remove('flip','gok','gbad');void c.offsetWidth;c.classList.add(ok?'gok':'gbad');setTimeout(()=>{gl=0;c.classList.remove('gok','gbad');nextCard()},700)}
+document.addEventListener('keydown',e=>{if($('#cards').classList.contains('on')&&flip&&!gl&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))grade(e.key==='ArrowRight')});
+/* account: private per-user data */
+let acc=null,prof=null,ct=null;try{prof=JSON.parse(localStorage.getItem('fb-prof')||'null')}catch(e){}
+if(prof&&prof.branch)branch=prof.branch;
+let uid=null;
+function cloud(){if(!SB||!uid||!prof)return;clearTimeout(ct);ct=setTimeout(()=>{SB.from('accounts').upsert({user_id:uid,blob:JSON.stringify({prof,syl,scope,box,st,th}),updated_at:new Date().toISOString()}).then(()=>{})},700)}
+function applyAcc(d){try{const x=JSON.parse(d.blob);prof=x.prof;syl=x.syl||[];scope=x.scope||null;box=x.box||{};st=x.st||{b:{},days:[]};if(x.th){th=x.th;setTh()}if(prof&&prof.branch)branch=prof.branch;fc=null;qz=null;renderBranches();renderList()}catch(e){}}
+function wipeLocal(){['fb-prof','fb-syl','fb-scope','fb-box','fb-st'].forEach(k=>{try{localStorage.removeItem(k)}catch(x){}});prof=null;syl=[];scope=null;box={};st={b:{},days:[]};branch='All';fc=null;qz=null;renderBranches();renderList()}
+async function onSession(x){const g=$('#gate');
+if(!x){uid=null;acc=null;$('#out').hidden=true;wipeLocal();drawAcct();g.hidden=false;return}
+uid=x.user.id;acc=true;g.hidden=true;$('#out').hidden=false;
+const {data}=await SB.from('accounts').select('blob').eq('user_id',uid).maybeSingle();
+if(data)applyAcc(data);drawAcct();if(!prof)document.querySelector('[data-tab=acct]').click()}
+const gm=t=>{$('#gmsg').textContent=t};
+async function gate(up){const email=$('#em').value.trim(),password=$('#pw').value;if(!email||password.length<8){gm('Enter your email and a password of at least 8 characters.');return}gm('One moment\u2026');
+const r=up?await SB.auth.signUp({email,password}):await SB.auth.signInWithPassword({email,password});
+if(r.error){gm(r.error.message);return}
+if(!r.data.session){gm('Check your email to confirm your account, then sign in.');return}
+gm('');onSession(r.data.session)}
+$('#gin').onclick=()=>SB&&gate(false);$('#gup').onclick=()=>SB&&gate(true);
+$('#out').onclick=async()=>{await SB.auth.signOut();onSession(null)};
+if(SB){SB.auth.getSession().then(({data})=>onSession(data.session))}else drawAcct();
+function drawAcct(){const h=$('#hi');h.textContent=prof?'Hi, '+prof.name:'';const b=$('#acctbox');
+const store=acc?'Signed in. Your data is saved privately to your account and only you can read it.':'Your data is saved on this device only. Sign in to keep it in your account.';
+b.innerHTML=`<h3 style='margin-top:0'>${prof?'Your account':'Create your account'}</h3><p class='note'>${store}</p><div class='grid2'><div><label class='note' for='an'>Name</label><input id='an' maxlength='40' value='${esc(prof?prof.name:'')}'></div><div><label class='note' for='ab'>Your branch</label><select id='ab'>${BR.map(x=>`<option ${prof&&prof.branch===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div><div><label class='note' for='ac'>Curriculum</label><select id='ac'>${Object.keys(U).map(k=>`<option ${prof&&prof.cur===k?'selected':''}>${k}</option>`).join('')}</select></div></div><div class='row' style='justify-content:flex-start'><button class='btn pri' data-a='save'>${prof?'Save changes':'Create account'}</button>${prof?`<button class='btn' data-a='del'>Delete my data</button>`:''}</div><p class='note' id='amsg' aria-live='polite'></p>`}
+$('#acctbox').onclick=e=>{const a=e.target.dataset.a;if(!a)return;
+if(a==='save'){const n=$('#an').value.trim();if(!n){$('#an').focus();return}const prev=prof&&prof.cur,c=$('#ac').value;prof={name:n,branch:$('#ab').value,cur:c};if(prev!==c){syl=U[c].map(([t,ids])=>({t,ids}));scope=null;save2()}branch=prof.branch;renderBranches();renderList();try{localStorage.setItem('fb-prof',JSON.stringify(prof))}catch(x){}cloud();drawAcct();$('#amsg').textContent='Saved.'}
+else if(a==='del'){if(!e.target.dataset.s){e.target.dataset.s=1;e.target.textContent='Click again to delete everything';return}if(SB&&uid)SB.from('accounts').delete().eq('user_id',uid).then(()=>{});prof=null;syl=[];scope=null;box={};st={b:{},days:[]};['fb-prof','fb-syl','fb-scope','fb-box','fb-st'].forEach(k=>{try{localStorage.removeItem(k)}catch(x){}});branch='All';renderBranches();renderList();drawAcct()}};
+/* formula of the day */
+function openF(id){cur=F.find(f=>f.id===id);tgt=cur.x[0];vals=defs(cur);renderList();renderDetail();document.querySelector('[data-tab=explore]').click()}
+{const f=F[Math.floor(Date.now()/864e5)%F.length];$('#fod').innerHTML="Formula of the day: <button class='chip' id='fodb'></button>";$('#fodb').textContent=f.n+': '+f.eq;$('#fodb').onclick=()=>openF(f.id)}
+drawAcct();
+renderBranches();renderList();renderDetail();
+</script>
+</body>
+</html>
