@@ -70,18 +70,70 @@ textarea{width:100%;min-height:90px;padding:10px;border:1px solid var(--line);bo
 .card{transition:box-shadow .25s,border-color .25s}.card.gok{border-color:var(--ok);box-shadow:0 0 0 3px var(--ok),0 0 36px var(--ok)}.card.gbad{border-color:var(--bad);box-shadow:0 0 0 3px var(--bad),0 0 36px var(--bad)}
 #gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--bg);padding:16px}#gate[hidden]{display:none}.gatebox{width:min(420px,100%)}.gatebox input{margin:4px 0 10px}
 .out{white-space:pre-wrap;margin-top:12px;padding:12px;background:var(--acc2);border-radius:6px;min-height:60px}
+
+:root{--grad:linear-gradient(135deg,#0A6EBD,#12A5A0);--onacc:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--grad:linear-gradient(135deg,#5DB4F5,#4FD1C5);--onacc:#06121D}}
+:root[data-theme="dark"]{--grad:linear-gradient(135deg,#5DB4F5,#4FD1C5);--onacc:#06121D}
+html{scroll-behavior:smooth}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px}
+.brand{display:flex;align-items:center;gap:10px;border:0;background:none;color:var(--ink);font:800 1.25rem 'Archivo',sans-serif;cursor:pointer;padding:0;letter-spacing:-.01em}
+.logo{width:36px;height:36px;border-radius:10px;background:var(--grad);color:var(--onacc);display:grid;place-items:center;font:700 1.2rem 'JetBrains Mono',monospace;transition:transform .3s}
+.brand:hover .logo{transform:rotate(-8deg) scale(1.08)}
+.topr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:8px 16px;gap:6px;max-width:none;margin:0;justify-content:center}
+nav button{border-radius:999px;margin:0;padding:8px 16px;border:0}
+nav button:hover{background:var(--acc2);color:var(--acc)}
+nav button.on{background:var(--acc2);color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.btn,.chip,input,select,textarea{border-radius:10px}
+.btn.pri{background:var(--grad);border-color:transparent;color:var(--onacc)}
+.chip.on{color:var(--onacc)}
+.btn.pri:hover{filter:brightness(1.08)}
+.panel{border-radius:16px}
+.phead{margin:4px 0 14px}.phead h2{margin:0;font-size:1.6rem;letter-spacing:-.01em}.phead p{margin:2px 0 0;color:var(--mut)}
+.hero{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:22px;padding:clamp(28px,6vw,64px) clamp(18px,5vw,48px);background:radial-gradient(900px 320px at 8% -10%,var(--acc2),transparent 70%),var(--panel);margin-bottom:22px}
+.hero>*:not(.float){position:relative}
+.float span{position:absolute;font:700 2.6rem 'JetBrains Mono',monospace;color:var(--acc);opacity:.13;animation:drift 9s ease-in-out infinite}
+.float span:nth-child(1){right:6%;top:12%}.float span:nth-child(2){right:20%;top:58%;animation-delay:-2s}.float span:nth-child(3){right:34%;top:14%;animation-delay:-4s}.float span:nth-child(4){right:8%;top:70%;animation-delay:-6s}.float span:nth-child(5){right:44%;top:66%;animation-delay:-1s}.float span:nth-child(6){right:27%;top:36%;animation-delay:-5s}.float span:nth-child(7){right:15%;top:34%;animation-delay:-3s}
+@keyframes drift{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-18px) rotate(9deg)}}
+.eyebrow{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--acc2);color:var(--acc);font-weight:600;font-size:.9rem;margin:0}
+.hero h1{font-size:clamp(2rem,5.2vw,3.4rem);line-height:1.08;letter-spacing:-.03em;margin:14px 0 10px;max-width:760px}
+.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{max-width:600px;color:var(--mut);font-size:1.12rem;margin:0 0 20px}
+.cta{display:flex;gap:10px;flex-wrap:wrap}.cta .btn{padding:12px 22px;font-size:1rem}
+.badge{display:inline-block;margin-top:18px;padding:3px 12px;border:1px solid var(--line);border-radius:999px;font-size:.85rem;background:var(--bg);color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:8px}
+.stat2{padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--panel);animation:rise .5s both;animation-delay:calc(var(--i,0)*70ms)}
+.stat2 b{display:block;font:800 2.2rem/1 'Archivo',sans-serif;letter-spacing:-.02em}.stat2 span{color:var(--mut);font-size:.9rem}
+.hh{margin:30px 0 12px;font-size:1.35rem;letter-spacing:-.01em}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.tile{text-align:left;cursor:pointer;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);font:inherit;display:flex;flex-direction:column;gap:4px;transition:transform .2s,box-shadow .2s,border-color .2s;animation:rise .5s both;animation-delay:calc(var(--i,0)*60ms)}
+.tile:hover{transform:translateY(-4px);border-color:var(--acc);box-shadow:0 16px 32px -20px var(--acc)}
+.tile:active{transform:translateY(-1px)}
+.tile b{font-size:1.05rem}.tile small{color:var(--mut);font-size:.9rem}
+.ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--acc2);color:var(--acc);font:700 1.35rem 'JetBrains Mono',monospace;margin-bottom:6px;transition:background .2s,color .2s}
+.tile:hover .ico{background:var(--grad);color:var(--onacc)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;counter-reset:s}
+.step{position:relative;padding:18px 18px 18px 64px;border:1px dashed var(--line);border-radius:16px;animation:rise .5s both;animation-delay:calc(var(--i,0)*80ms)}
+.step::before{counter-increment:s;content:counter(s);position:absolute;left:16px;top:16px;width:34px;height:34px;border-radius:50%;background:var(--grad);color:var(--onacc);display:grid;place-items:center;font-weight:800}
+.step b{display:block}.step span{color:var(--mut);font-size:.92rem}
+.fodbox{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+footer.foot{margin:40px 0 8px;text-align:center;color:var(--mut);font-size:.88rem}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleX(0)}}
+.bar i{transform-origin:left;animation:grow .9s ease both}
+.item{transition:background .15s,padding-left .15s}.item:hover{background:var(--acc2);padding-left:10px}
+.result{animation:rise .3s both}
+.opts button{transition:transform .15s,background .2s}.opts button:hover{transform:translateX(4px)}
+@media(max-width:640px){nav{justify-content:flex-start}.topr .note{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <div id="gate" hidden><div class="panel gatebox"><h2 style="margin-top:0">Formula Bench</h2><p class="note">Sign in to keep your syllabus, progress and uploads private to you.</p><label class="note" for="em">Email</label><input id="em" type="email" autocomplete="email"><label class="note" for="pw">Password (8 or more characters)</label><input id="pw" type="password" autocomplete="current-password"><div class="row" style="justify-content:flex-start"><button class="btn pri" id="gin">Sign in</button><button class="btn" id="gup">Create account</button></div><p class="note" id="gmsg" aria-live="polite"></p></div></div>
-<header>
-  <h1>Formula Bench</h1>
-  <p class="sub">Engineering formulas you can solve, graph and drill. Every formula is checked in your browser.</p>
-  <span id="test"></span> <button class="chip" id="theme">Theme: auto</button> <span id='hi' class='note'></span> <button class='chip' id='out' hidden>Sign out</button><div id='fod' class='sub' style='margin-top:6px'></div>
-</header>
-<nav id="tabs">
-  <button data-tab="explore" class="on">Explore</button>
+<header class="top"><button class="brand" data-go="home" aria-label="Formula Bench home"><span class="logo" aria-hidden="true">ƒ</span><span>Formula Bench</span></button><div class="topr"><span id="hi" class="note"></span><button class="chip" id="out" hidden>Sign out</button><button class="chip" id="theme">Theme: auto</button></div></header>
+<nav id="tabs" aria-label="Main">
+  <button data-tab="home" class="on">Home</button>
+  <button data-tab="explore">Explore</button>
   <button data-tab="cards">Flashcards</button>
   <button data-tab="quiz">Mock test</button>
   <button data-tab="rapid">Rapid fire</button>
@@ -91,7 +143,21 @@ textarea{width:100%;min-height:90px;padding:10px;border:1px solid var(--line);bo
   <button data-tab="acct">Account</button>
 </nav>
 <main>
-<section id="explore" class="on">
+<section id="home" class="on">
+<div class="hero"><div class="float" aria-hidden="true"><span>∫</span><span>π</span><span>Σ</span><span>√</span><span>Δ</span><span>λ</span><span>Ω</span></div>
+<p class="eyebrow" id="hello">Engineering formulas, made easy</p>
+<h1>Learn, solve and remember <span class="grad">every formula</span> you need.</h1>
+<p class="lead">Calculators, graphs, flashcards, timed mock tests and an AI tutor for Engineering, Physics, Maths and Calculus.</p>
+<div class="cta"><button class="btn pri" data-go="explore">Start exploring</button><button class="btn" data-go="quiz">Take a mock test</button><button class="btn" data-go="ai">Ask the AI tutor</button></div>
+<div id="test" class="badge"></div></div>
+<div class="stats"><div class="stat2" style="--i:0"><b data-count>0</b><span>formulas</span></div><div class="stat2" style="--i:1"><b data-count>0</b><span>subjects</span></div><div class="stat2" style="--i:2"><b data-count>0</b><span>day streak</span></div><div class="stat2" style="--i:3"><b data-count>0</b><span>cards mastered</span></div></div>
+<h2 class="hh">What do you want to do?</h2><div class="tiles"><button class="tile" style="--i:0" data-go="explore"><span class="ico" aria-hidden="true">ƒ</span><b>Explore and calculate</b><small>Search formulas, solve for any variable and see the graph.</small></button><button class="tile" style="--i:1" data-go="cards"><span class="ico" aria-hidden="true">⇄</span><b>Flashcards</b><small>Flip cards that come back sooner when you miss them.</small></button><button class="tile" style="--i:2" data-go="quiz"><span class="ico" aria-hidden="true">✓</span><b>Mock tests</b><small>Build a timed test from any chapter or subject.</small></button><button class="tile" style="--i:3" data-go="rapid"><span class="ico" aria-hidden="true">↯</span><b>Rapid fire</b><small>A 60-second game with streaks and a best score.</small></button><button class="tile" style="--i:4" data-go="ai"><span class="ico" aria-hidden="true">✦</span><b>AI tutor</b><small>Worked solutions, simple explanations and new practice problems.</small></button><button class="tile" style="--i:5" data-go="syl"><span class="ico" aria-hidden="true">☰</span><b>My syllabus</b><small>Pick a university outline or upload your own syllabus.</small></button></div>
+<h2 class="hh">Formula of the day</h2><div class="panel fodbox"><div id="fod"></div></div>
+<h2 class="hh">Browse by subject</h2><div class="tiles" id="subj"></div>
+<h2 class="hh">How it works</h2><div class="steps"><div class="step" style="--i:0"><b>Pick a subject</b><span>Browse Engineering, Physics, Maths or Calculus, or load your university outline.</span></div><div class="step" style="--i:1"><b>Solve and understand</b><span>Enter your numbers, get the answer, and watch the graph respond.</span></div><div class="step" style="--i:2"><b>Practise and track</b><span>Use flashcards, mock tests and rapid fire. Your progress is saved.</span></div></div>
+<footer class="foot">Formula Bench. Check formulas against your textbook before exams.</footer>
+</section>
+<section id="explore">
   <div class="layout">
     <div class="panel">
       <input id="q" type="search" placeholder="Search formulas or symbols" aria-label="Search formulas">
@@ -159,7 +225,7 @@ const tests=F.map(selfTest);
 $("#test").textContent=`Self-tests: ${tests.filter(t=>t.ok).length} of ${F.length} formulas verified`;
 
 /* tabs */
-$("#tabs").onclick=e=>{const t=e.target.dataset.tab;if(!t)return;
+$("#tabs").onclick=e=>{const t=e.target.dataset.tab;if(!t)return;window.scrollTo({top:0,behavior:"smooth"});if(t==="home")drawHome();document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-current",b===e.target?"page":"false"));
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b===e.target));
   document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===t));
   if(t==='acct')drawAcct();if(t==='dash')drawDash();if(t==='syl'){drawSyl();showFiles()}if(t==="cards"&&!fc)nextCard();if(t==='quiz'&&!qz)quizHome();if(t==="rapid"&&!rf)rapidHome();};
@@ -350,6 +416,19 @@ try{const j=await api({mode:'tutor',task:$('#aim').value,q,lib:F.map(f=>f.n+': '
 let gl=0;
 function grade(ok){if(gl)return;gl=1;box[fc.id]=ok?Math.min((box[fc.id]||0)+1,4):0;rec(fc.b,ok);saveBox();const c=$('#card');c.classList.remove('flip','gok','gbad');void c.offsetWidth;c.classList.add(ok?'gok':'gbad');setTimeout(()=>{gl=0;c.classList.remove('gok','gbad');nextCard()},700)}
 document.addEventListener('keydown',e=>{if($('#cards').classList.contains('on')&&flip&&!gl&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))grade(e.key==='ArrowRight')});
+/* home, navigation helpers */
+const go=t=>document.querySelector('[data-tab='+t+']').click();
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(g.dataset.go)});
+const ICON={Electrical:'Ω',Mechanical:'⚙',Civil:'▦','Thermal & fluids':'≈',Electronics:'⏚','Computer Science':'⌘',Chemical:'⚗',Physics:'⚛',Maths:'π',Calculus:'∫'};
+function countUp(el,to){if(matchMedia('(prefers-reduced-motion:reduce)').matches){el.textContent=to;return}const t0=performance.now(),f=t=>{const p=Math.min((t-t0)/900,1);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function drawHome(){
+const m=F.filter(f=>(box[f.id]||0)>=3).length,vals=[F.length,BR.length-1,dayStreak(),m];
+document.querySelectorAll('#home [data-count]').forEach((el,i)=>countUp(el,vals[i]));
+$('#hello').textContent=prof?'Welcome back, '+prof.name:'Engineering formulas, made easy';
+$('#subj').innerHTML=BR.slice(1).map((b,i)=>`<button class='tile' style='--i:${i}' data-b2='${esc(b)}'><span class='ico' aria-hidden='true'>${ICON[b]||'∑'}</span><b>${esc(b)}</b><small>${F.filter(f=>f.b===b).length} formulas</small></button>`).join('')}
+$('#subj').onclick=e=>{const t=e.target.closest('[data-b2]');if(!t)return;branch=t.dataset.b2;renderBranches();renderList();go('explore')};
+const PH={explore:['Explore formulas','Search, pick a formula, choose what to solve for, and watch the graph update.'],cards:['Flashcards','Flip the card, then mark whether you remembered it. Missed cards come back sooner.'],quiz:['Mock test','Build a test from any chapter or subject, add a timer, and review your weak spots.'],rapid:['Rapid fire','You have 60 seconds. Match formulas to names and build a streak for bonus points.'],syl:['Syllabus','Pick a university outline, add your own chapters, or upload a syllabus and let AI organise it.'],dash:['Progress','Your streak, accuracy and mastery by subject.'],ai:['AI tutor','Ask for a worked solution, a simple explanation, practice problems or a derivation.'],acct:['Account','Your name, branch and curriculum. Saved privately when you are signed in.']};
+Object.entries(PH).forEach(([id,[t,h]])=>{const s=document.getElementById(id),d=document.createElement('div'),a=document.createElement('h2'),p=document.createElement('p');d.className='phead';a.textContent=t;p.textContent=h;d.append(a,p);s.prepend(d)});
 /* account: private per-user data */
 let acc=null,prof=null,ct=null;try{prof=JSON.parse(localStorage.getItem('fb-prof')||'null')}catch(e){}
 if(prof&&prof.branch)branch=prof.branch;
@@ -371,7 +450,7 @@ gm('');onSession(r.data.session)}
 $('#gin').onclick=()=>SB&&gate(false);$('#gup').onclick=()=>SB&&gate(true);
 $('#out').onclick=async()=>{await SB.auth.signOut();onSession(null)};
 if(SB){SB.auth.getSession().then(({data})=>onSession(data.session))}else drawAcct();
-function drawAcct(){const h=$('#hi');h.textContent=prof?'Hi, '+prof.name:'';const b=$('#acctbox');
+function drawAcct(){drawHome();const h=$('#hi');h.textContent=prof?'Hi, '+prof.name:'';const b=$('#acctbox');
 const store=acc?'Signed in. Your data is saved privately to your account and only you can read it.':'Your data is saved on this device only. Sign in to keep it in your account.';
 b.innerHTML=`<h3 style='margin-top:0'>${prof?'Your account':'Create your account'}</h3><p class='note'>${store}</p><div class='grid2'><div><label class='note' for='an'>Name</label><input id='an' maxlength='40' value='${esc(prof?prof.name:'')}'></div><div><label class='note' for='ab'>Your branch</label><select id='ab'>${BR.map(x=>`<option ${prof&&prof.branch===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div><div><label class='note' for='ac'>Curriculum</label><select id='ac'>${Object.keys(U).map(k=>`<option ${prof&&prof.cur===k?'selected':''}>${k}</option>`).join('')}</select></div></div><div class='row' style='justify-content:flex-start'><button class='btn pri' data-a='save'>${prof?'Save changes':'Create account'}</button>${prof?`<button class='btn' data-a='del'>Delete my data</button>`:''}</div><p class='note' id='amsg' aria-live='polite'></p>`}
 $('#acctbox').onclick=e=>{const a=e.target.dataset.a;if(!a)return;
