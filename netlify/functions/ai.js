@@ -42,11 +42,16 @@ exports.handler = async (ev) => {
 
   // Only signed-in users may call the AI (checked against Supabase).
   if (process.env.SUPABASE_URL) {
+    const base = process.env.SUPABASE_URL.trim().replace(/\/(rest|auth)\/v1.*$/, '').replace(/\/+$/, '');
     const tok = (ev.headers.authorization || '').replace(/^Bearer /i, '');
-    const u = tok && await fetch(process.env.SUPABASE_URL + '/auth/v1/user', {
-      headers: { Authorization: 'Bearer ' + tok, apikey: process.env.SUPABASE_ANON_KEY || '' }
+    if (!tok) return J(401, { error: 'No sign-in token reached the server. Hard-refresh the page and sign in again.' });
+    const u = await fetch(base + '/auth/v1/user', {
+      headers: { Authorization: 'Bearer ' + tok, apikey: (process.env.SUPABASE_ANON_KEY || '').trim() }
     });
-    if (!u || !u.ok) return J(401, { error: 'Please sign in first' });
+    if (!u.ok) {
+      const d = await u.text().catch(() => '');
+      return J(401, { error: 'Sign-in check failed (' + u.status + '): ' + d.slice(0, 150) });
+    }
   }
 
   let b;
